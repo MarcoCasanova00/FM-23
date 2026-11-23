@@ -29,6 +29,7 @@ const render = (quanta) => {
 const screen = () => new Uint16Array(ex.memory.buffer, ex.web_screen(), 240 * 240);
 const leds = () => new Uint8Array(ex.memory.buffer, ex.web_leds(), 41);
 
+render(600);  // consume the boot splash hold (~1.3 s of app frames)
 render(20);
 const fb = screen(), bg = fb[0];
 ok(fb.some((c) => c !== bg), "boot: the screen drawn");

@@ -111,14 +111,17 @@ static void seq_fire(uint8_t step)
         seq.aut_lfo = (int32_t)pat_cur.am[1][step] - 64;
 }
 
-/* advance one step; the bar boundary switches the song cell */
+/* advance one step; the bar boundary switches the song cell.
+ * BEAT 8: the pattern has 32 logical steps (8th steps), so a bar of 4/4
+ * becomes 8 steps of 8ths and a pattern lasts two bars instead of one. */
 static void seq_advance(void)
 {
-    if (seq.step == 15u && cfg.song_on && song_len) {
+    uint8_t steps = pat_cur.beat8 ? 32u : SEQ_STEPS;
+    if (seq.step == steps - 1u && cfg.song_on && song_len) {
         seq.chain_idx = (uint8_t)((seq.chain_idx + 1u) % song_len);
         seq_bank_load(seq.chain_idx);
     }
-    seq.step = (uint8_t)((seq.step + 1u) & (SEQ_STEPS - 1u));
+    seq.step = (uint8_t)((seq.step + 1u) % steps);
     seq_fire(seq.step);
 }
 

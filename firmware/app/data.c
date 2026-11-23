@@ -92,14 +92,15 @@ typedef struct {
 } cfg_t;
 
 typedef struct {
-    uint8_t drum[4][16]; /* lanes 0 kick, 1 snare, 2 hat, 3 perc: bit 0 gate */
-    uint8_t vel[6][16];  /* per-step velocity 0..127 (drums scale the level, melodic the loudness) */
-    uint8_t gate[6][16]; /* melodic note length in steps 1..4 (ties); TD-3-style GATE lane */
-    uint8_t slide[6][16];/* 0/1: glide into this step's note (TD-3-style SLIDE lane, cross-pattern) */
-    uint8_t bass[16];    /* 0 = rest, else a scale degree 1..7 */
-    uint8_t lead[16];    /* 0 = rest, else a scale degree 1..7 */
-    uint8_t am[2][16];   /* automation values (0..127) for the selected target */
+    uint8_t drum[4][32]; /* lanes 0 kick, 1 snare, 2 hat, 3 perc: bit 0 gate (32 logical steps) */
+    uint8_t vel[6][32];  /* per-step velocity 0..127 (drums scale the level, melodic the loudness) */
+    uint8_t gate[6][32]; /* melodic note length in steps 1..4 (ties); TD-3-style GATE lane */
+    uint8_t slide[6][32];/* 0/1: glide into this step's note (TD-3-style SLIDE lane, cross-pattern) */
+    uint8_t bass[32];    /* 0 = rest, else a scale degree 1..7 */
+    uint8_t lead[32];    /* 0 = rest, else a scale degree 1..7 */
+    uint8_t am[2][32];   /* automation values (0..127) for the selected target */
     uint8_t at_on;       /* automation target: 0 off, 1 bass cutoff, 2 lead lfo depth */
+    uint8_t beat8;       /* 1 = 8th steps (a 32-step pattern, double the length) */
     uint8_t snd_bass;    /* the pattern's sound: bass engine (0..4) */
     uint8_t snd_lead;    /* lead engine (0..7) */
     uint8_t snd_kit;     /* drum kit (0..3) */
@@ -340,6 +341,7 @@ static void pat_load(void)
         if (ed_pat.bass[s] > 7u) ed_pat.bass[s] = 0;
         if (ed_pat.lead[s] > 7u) ed_pat.lead[s] = 0;
     }
+    if (ed_pat.beat8 > 1u) ed_pat.beat8 = 0;
     if (ed_pat.snd_bass > 4u) ed_pat.snd_bass = 4;
     if (ed_pat.snd_lead > 7u) ed_pat.snd_lead = 7;
     if (ed_pat.snd_kit > 3u) ed_pat.snd_kit = 0;

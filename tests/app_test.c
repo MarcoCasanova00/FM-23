@@ -9,6 +9,7 @@
  * app and prove each new one can fail (break the code once, watch it go red).
  *   cc -O1 -Ibuild/gen -Ifirmware/src -Ifirmware/app -Itests -o build/host/app_test tests/app_test.c -lm
  *   build/host/app_test */
+#define APP_NO_SPLASH 1   /* skip the boot splash in host tests */
 #include "host_platform.h"
 #include <math.h>
 

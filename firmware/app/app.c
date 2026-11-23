@@ -34,10 +34,22 @@ static void app_init(void)
     sound_init();
     palette_set(8u);                 /* NIGHT: the vintage phosphor monochrome look */
     ui_rows_fill();
+#ifndef APP_NO_SPLASH
+    ui_splash();                     /* the boot gag (drawn once) */
+    app_splash_frames = 80u;         /* hold it ~1.3 s via frames (non-blocking) */
+#endif
 }
 
 static void app_frame(void)
 {
+#ifndef APP_NO_SPLASH
+    if (app_splash_frames) {
+        app_splash_frames--;
+        if (!app_splash_frames)
+            app_redraw = 1;          /* the UI takes over */
+        return;                      /* keep the splash on screen */
+    }
+#endif
     ui_frame();
 }
 

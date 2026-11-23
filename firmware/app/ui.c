@@ -34,6 +34,7 @@ static const char *const ARCH_NAMES[3] = {"SINGLE", "DUAL", "STACK"};
 static const char *const LOOPQ_NAMES[3] = {"FREE", "16TH", "BAR"};
 
 static uint8_t page = PG_HOME, sub = 0, sel = 0, lane = 0;
+uint32_t app_splash_frames;      /* boot splash hold, frames (app.c) */
 static uint8_t ui_hint = 1;   /* first-boot hint until ALGO/EDIT is used */
 static uint8_t mod_view;                 /* PG_MOD: 0 envelope, 1 LFO */
 static uint8_t gen_done;
@@ -314,6 +315,47 @@ static void ui_page_list(row_t *r)
     }
     cv_blit(4, 76);
 }
+
+/* boot splash: a brief, self-contained underground gag (drawn right after boot,
+ * before the UI takes over). Cartoonish, in the phosphor style, ~1.3 s. */
+#ifndef APP_NO_SPLASH
+static void ui_splash(void)
+{
+    uint32_t x, y;
+    lcd_fill(0, 0, 240, 240, T_BG);
+    /* headline */
+    draw_text_line(0, 16, 240, &AF_M, "FM-23", T_TEXT, T_BG, 1);
+    draw_text_line(0, 44, 240, &AF_S, "MENTAL TEKNO MACHINE", T_MID, T_BG, 1);
+    /* a table edge (the "gravel" line) */
+    for (x = 20; x < 220; x++)
+        cv_rect(x, 168, 1, 1, T_RAISE);
+    /* the face: two big eyes, a tiny snout over the line, a grin */
+    for (y = 84; y < 116; y++) {
+        for (x = 60; x < 84; x++)
+            cv_rect(x, y, 1, 1, T_TEXT);          /* left eye */
+        for (x = 156; x < 180; x++)
+            cv_rect(x, y, 1, 1, T_TEXT);          /* right eye */
+    }
+    for (y = 100; y < 104; y++) {                  /* spectacles bridge */
+        for (x = 84; x < 156; x++)
+            cv_rect(x, y, 1, 1, T_TEXT);
+    }
+    for (y = 120; y < 126; y++)                    /* snout above the pile */
+        for (x = 112; x < 128; x++)
+            cv_rect(x, y, 1, 1, T_TEXT);
+    for (y = 170; y < 178; y++)                    /* the grin under the pile */
+        for (x = 102; x < 138; x++)
+            cv_rect(x, y, 1, 1, T_TEXT);
+    /* pixie-dust puffs above the snout */
+    for (x = 108; x < 132; x += 4)
+        for (y = 110; y < 122; y += 4)
+            if ((x + y) & 2u)
+                cv_rect(x, y, 1, 1, T_THEME);
+    /* caption */
+    draw_text_line(0, 200, 240, &AF_S, "SNORT THE ACID. RESPECT THE KICK.", T_MID, T_BG, 1);
+    cv_blit(0, 0);
+}
+#endif /* APP_NO_SPLASH */
 
 static void ui_page_home(void)
 {
@@ -680,7 +722,7 @@ static void ui_frame(void)
         } else {
             rows[PG_SEQ][0] = (row_t){"LANE", &lane, 0, 6};
             rows[PG_SEQ][1] = (row_t){"TEMPO", &cfg.bpm, 130, 200};
-            rows[PG_SEQ][2] = (row_t){"AUTO", &ed_pat.at_on, 0, 2};
+            rows[PG_SEQ][2] = (row_t){"BEAT8", &ed_pat.beat8, 0, 1};
             rows[PG_SEQ][3] = (row_t){"PATTERN", &cfg.pat, 0, NPAT - 1u};
         }
     }
