@@ -1,5 +1,5 @@
-wrote /tmp/logo_fm23.inc; frames: 5 lines: 341
-FM-23 boot splash logo: he-is-bending-on-the-ground-and-insufflating-a-line-of-magic.gif, 32x32, 5 frames, RGB565 (16-bit, swapped), 1024 px/frame */
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* FM-23 boot splash logo: he-is-bending-on-the-ground-and-insufflating-a-line-of-magic.gif, 32x32, 5 frames, RGB565 (16-bit, swapped), 1024 px/frame */
 #define LOGO_FM23_N 5
 #define LOGO_FM23_W 32
 #define LOGO_FM23_H 32

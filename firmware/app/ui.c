@@ -333,7 +333,7 @@ static void ui_splash_logo_frame(void)
     for (uint32_t row = 0; row < LOGO_FM23_H; row++) {
         uint32_t y = gy + row;
         if (y >= cv_h) break;
-        uint32_t *px = cv_px + y * cv_w + gx;
+        uint16_t *px = cv_px + y * cv_w + gx;
         for (uint32_t col = 0; col < LOGO_FM23_W; col++) {
             if ((gx + col) >= cv_w) break;
             px[col] = g[row * LOGO_FM23_W + col];
