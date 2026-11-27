@@ -16,6 +16,7 @@
  *  - SEQ is the pattern/chain view; GEN the generator; FX sends; GLO globals.
  */
 
+#include "logo_fm23.inc"
 enum { PG_HOME, PG_SEQ, PG_ARP, PG_EDIT, PG_FX, PG_GLO, PG_GEN, PG_MOD, NPG };
 static const char *const PG_NAME[NPG] = {"HOME", "SEQ", "ARP", "SOUND", "FX", "GLO", "GEN",
                                          "MOD"};
@@ -319,6 +320,29 @@ static void ui_page_list(row_t *r)
 /* boot splash: a brief, self-contained underground gag (drawn right after boot,
  * before the UI takes over). Cartoonish, in the phosphor style, ~1.3 s. */
 #ifndef APP_NO_SPLASH
+
+#ifndef APP_NO_SPLASH
+/* animated boot logo during the splash hold: draw the current GIF frame into the
+ * canvas at (200, 76) and blit to the LCD, so the logo animates for ~1.3 s. */
+static uint8_t ui_splash_logo_idx;
+static void ui_splash_logo_frame(void)
+{
+    if (ui_splash_logo_idx >= LOGO_FM23_N) ui_splash_logo_idx = 0;
+    const uint16_t *g = logo_fm23_frames[ui_splash_logo_idx];
+    uint32_t gx = 200, gy = 76;            /* canvas position: bottom-right, above the caption */
+    for (uint32_t row = 0; row < LOGO_FM23_H; row++) {
+        uint32_t y = gy + row;
+        if (y >= cv_h) break;
+        uint32_t *px = cv_px + y * cv_w + gx;
+        for (uint32_t col = 0; col < LOGO_FM23_W; col++) {
+            if ((gx + col) >= cv_w) break;
+            px[col] = g[row * LOGO_FM23_W + col];
+        }
+    }
+    ui_splash_logo_idx++;
+}
+#endif /* APP_NO_SPLASH */
+
 static void ui_splash(void)
 {
     uint32_t x, y;

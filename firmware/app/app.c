@@ -47,6 +47,7 @@ static void app_frame(void)
         app_splash_frames--;
         if (!app_splash_frames)
             app_redraw = 1;          /* the UI takes over */
+        ui_splash_logo_frame();
         return;                      /* keep the splash on screen */
     }
 #endif
